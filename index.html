@@ -47,7 +47,7 @@ img { -webkit-user-drag: none; user-select: none; }
 .street { margin-bottom: auto; --gap: 36px; --w: 280px; display: flex; flex-wrap: wrap; gap: var(--gap); justify-content: center; max-width: 100%; }
 @media (min-width: 1000px) {
   /* keep all four shops on ONE row and let them grow with the screen */
-  .street { flex-wrap: nowrap; --w: clamp(280px, 20.5vw, 440px); }
+  .street { flex-wrap: nowrap; --w: clamp(200px, calc((100vw - 48px - (var(--n, 4) - 1) * var(--gap)) / var(--n, 4)), 440px); }
 }
 .storefront {
   appearance: none; border: 0; padding: 0; cursor: pointer; width: var(--w, 280px); background: none; container-type: inline-size;
@@ -74,6 +74,72 @@ img { -webkit-user-drag: none; user-select: none; }
 .shopfront .emoji { font-size: 32cqw; line-height: 46.5cqw; }
 .shopfront h2 { font-family: 'NH', sans-serif; font-weight: 500; font-size: 10cqw; margin: 1.4cqw 0 0; text-align: center; line-height: 1.25; }
 .shopfront p { margin: 0; font-size: 5cqw; font-weight: 800; color: #6e5e3e; text-align: center; }
+
+
+/* ================= MY RESTAURANT WIZARD ================= */
+#wizard { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; background-color: #f4c95d;
+  background-image: linear-gradient(rgba(255,255,255,.22) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.22) 2px, transparent 2px); background-size: 48px 24px; }
+#wizard.on { display: flex; }
+.wz-head { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: rgba(255,250,240,.92); border-bottom: 4px solid #3b2a12; flex-shrink: 0; }
+.wz-steps { display: flex; gap: 8px; flex: 1; justify-content: center; }
+.wz-step { font-family: 'NH', sans-serif; font-size: 19px; padding: 5px 16px; border-radius: 999px; background: #eadfc4; color: #8a7650; white-space: nowrap; }
+.wz-step.on { background: #ff7a59; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.wz-step.done { background: #bfe3c4; color: #24683a; }
+.wz-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px; display: flex; flex-direction: column; align-items: center; }
+.wz-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 18px 12px; flex-shrink: 0; background: rgba(255,250,240,.92); border-top: 4px solid #3b2a12; }
+.wz-foot .hint { font-size: 15px; font-weight: 800; color: #6e5e3e; text-align: center; flex: 1; }
+.wz-title { font-family: 'NH', sans-serif; font-size: 34px; line-height: 1.2; margin: 0; color: #3b2a12; text-align: center; }
+.wz-sub { font-weight: 800; color: #6e5e3e; font-size: 17px; margin: 2px 0 10px; text-align: center; }
+.bigbtn.red { background: #d92d2d; box-shadow: 0 5px 0 #8f1c1c; }
+.bigbtn.red:not(:disabled):active { box-shadow: 0 1px 0 #8f1c1c; }
+.bigbtn small { display: block; font-size: 12px; font-weight: 700; opacity: .9; }
+.bigbtn.two { height: 58px; padding: 0 26px; line-height: 1.1; }
+/* step 1 */
+.wz-sign { margin-top: 6px; width: min(640px, 92%); border: 6px solid #3b2a12; border-radius: 18px; background: #fffaf0; box-shadow: 0 8px 0 rgba(0,0,0,.2); padding: 14px 18px 18px; position: relative; text-align: center; }
+.wz-sign .lbl { font-weight: 800; font-size: 15px; color: #8a7650; }
+#wzName { width: 100%; box-sizing: border-box; font-family: 'NH', sans-serif; font-size: 40px; text-align: center; padding: 8px 14px; margin-top: 6px; border: 5px solid #ff7a59; border-radius: 14px; background: #fff; color: #3b2a12; outline: none; animation: wzglow 1.4s ease-in-out infinite; }
+#wzName:focus { border-color: #17894d; animation: none; box-shadow: 0 0 0 6px rgba(23,137,77,.25); }
+@keyframes wzglow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,122,89,.55); } 50% { box-shadow: 0 0 0 10px rgba(255,122,89,0); } }
+.wz-pencil { position: absolute; right: -14px; top: -20px; font-size: 44px; transform: rotate(10deg); animation: wzwig 1.2s ease-in-out infinite; }
+@keyframes wzwig { 0%,100% { transform: rotate(10deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-6px); } }
+.wz-count { font-size: 14px; font-weight: 800; color: #8a7650; margin-top: 6px; }
+/* step 2 */
+.wz-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; width: 100%; max-width: 1300px; }
+.wz-theme { appearance: none; border: 5px solid #fff; background: #fff; border-radius: 16px; padding: 0; cursor: pointer; overflow: hidden; box-shadow: 0 5px 0 rgba(0,0,0,.2); position: relative; display: flex; flex-direction: column; font: inherit; color: #3b2a12; }
+.wz-theme img { width: 100%; aspect-ratio: 1440/768; object-fit: cover; display: block; background: #ddd; }
+.wz-theme .tn { font-family: 'NH', sans-serif; font-size: 17px; padding: 4px 4px 0; line-height: 1.2; }
+.wz-theme .tj { font-size: 12px; font-weight: 800; color: #8a7650; padding-bottom: 5px; }
+.wz-theme.sel { border-color: #17894d; box-shadow: 0 0 0 4px rgba(23,137,77,.35), 0 5px 0 rgba(0,0,0,.2); }
+.wz-theme.sel::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%; background: #17894d; color: #fff; font-size: 22px; font-weight: 800; display: grid; place-items: center; }
+.wz-theme:active { transform: translateY(3px); }
+/* step 3 */
+.wz-tabs { display: flex; gap: 10px; margin-bottom: 10px; }
+.wz-tab { appearance: none; border: 0; cursor: pointer; font-family: 'NH', sans-serif; font-size: 22px; padding: 6px 20px; border-radius: 14px; background: #fffaf0; color: #3b2a12; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+.wz-tab.on { background: #ff7a59; color: #fff; }
+.wz-tab b { font-family: system-ui, sans-serif; margin-left: 8px; font-size: 16px; background: rgba(0,0,0,.15); padding: 1px 8px; border-radius: 99px; }
+.wz-tab.ok b { background: #17894d; color: #fff; }
+.wz-foods { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; width: 100%; max-width: 1300px; }
+.wz-food { appearance: none; border: 4px solid #fffaf0; background: #fffaf0; border-radius: 14px; padding: 6px 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; box-shadow: 0 4px 0 rgba(0,0,0,.2); font: inherit; color: #3b2a12; }
+.wz-food img { width: 76px; height: 76px; object-fit: contain; }
+.wz-food .fn { font-family: 'NH', sans-serif; font-size: 16px; line-height: 1.15; text-align: center; min-height: 2.3em; display: flex; align-items: center; }
+.wz-food.sel { border-color: #17894d; background: #e8f8ec; }
+.wz-food.sel::after { content: '✓'; position: absolute; top: -8px; left: -8px; width: 28px; height: 28px; border-radius: 50%; background: #17894d; color: #fff; font-size: 18px; font-weight: 800; display: grid; place-items: center; }
+.wz-food.full { opacity: .4; }
+.wz-food .tb { position: absolute; top: -8px; right: -8px; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 3px solid #17894d; font-size: 16px; display: grid; place-items: center; }
+.wz-food:active { transform: translateY(3px); }
+#tasteModal { z-index: 120; }
+.tz { background: #fffaf0; border: 6px solid #ff7a59; border-radius: 22px; padding: 12px 20px 16px; max-width: 560px; width: 96%; text-align: center; box-shadow: 0 12px 0 rgba(0,0,0,.25); animation: cfpop .22s cubic-bezier(.3,1.6,.5,1); }
+.tz img { height: 90px; width: auto; }
+.tz h3 { font-family: 'NH', sans-serif; font-size: 28px; margin: 0; color: #3b2a12; }
+.tz p { margin: 0 0 8px; font-weight: 800; color: #6e5e3e; font-size: 15px; }
+.tz .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tz .chip { appearance: none; border: 0; cursor: pointer; border-radius: 14px; background: #ffe9a8; color: #3b2a12; font-weight: 800; font-size: 17px; padding: 6px 12px; line-height: 1.15; box-shadow: 0 4px 0 rgba(0,0,0,.2); min-width: 86px; }
+.tz .chip span { display: block; font-size: 24px; }
+.tz .chip small { display: block; font-size: 12px; }
+.tz .chip.on { background: #17894d; color: #fff; }
+.tz .chip:active { transform: translateY(3px); }
+.tz .acts { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+.tz .acts button { height: 46px; font-size: 17px; padding: 0 20px; }
 
 /* ================= STAGE ================= */
 #app { position: fixed; inset: 0; display: none; background: var(--wall); }
@@ -538,6 +604,18 @@ img { -webkit-user-drag: none; user-select: none; }
   <div class="street" id="street"></div>
 </div>
 
+<!-- ============ MY RESTAURANT WIZARD ============ -->
+<div id="wizard">
+  <div class="wz-head">
+    <button class="xbtn" onclick="closeWizard()" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="wz-steps" id="wzSteps"></div>
+    <span style="width:48px"></span>
+  </div>
+  <div class="wz-body" id="wzBody"></div>
+  <div class="wz-foot" id="wzFoot"></div>
+</div>
+<div class="modal" id="tasteModal" onclick="if (event.target === this) closeTaste()"><div class="tz" id="tzBox"></div></div>
+
 <!-- ============ MAIN APP ============ -->
 <div id="app">
   <div id="stage">
@@ -682,11 +760,12 @@ img { -webkit-user-drag: none; user-select: none; }
 const restaurantKeys = ['horizon', 'kirbycafe', 'pokemon', 'Rilakkuma'];
 const restaurants = {};
 const KANA = {"beef burger": "ビーフバーガー", "beef curry": "ビーフカレー", "beef stew rice": "ビーフシチューライス", "beef udon": "ビーフウドン", "carbonara pasta": "カルボナーラパスタ", "chicken stew rice": "チキンシチューライス", "curry": "カレー", "duck noodles": "ダックヌードル", "omelet rice": "オムライス", "pork cutlet curry": "カツカレー", "salmon rice": "サーモンライス", "soba noodles": "ソバヌードル", "sushi": "スシ", "burger and fries": "バーガーとフライドポテト", "chicken cordon bleu": "チキンコルドンブルー", "cheese pancakes": "チーズパンケーキ", "chocolate banana parfait": "チョコバナナパフェ", "crepe": "クレープ", "dango": "ダンゴ", "dorayaki": "ドラヤキ", "green tea cake": "グリーンティーケーキ", "green tea parfait": "グリーンティーパフェ", "ice cream sandwich": "アイスクリームサンド", "lemon cake": "レモンケーキ", "mochi": "モチ", "parfait": "パフェ", "red bean paste": "アンコ", "zenzai": "ゼンザイ", "black coffee": "ブラックコーヒー", "cola": "コーラ", "green tea": "グリーンティー", "latte": "ラテ", "milk tea": "ミルクティー", "orange juice": "オレンジジュース", "soda": "ソーダ", "rice": "ライス", "rice ball": "オニギリ", "curry and rice": "カレーライス", "grilled eel": "グリルドイール", "grilled fish": "グリルドフィッシュ", "bread": "ブレッド", "sandwich": "サンドイッチ", "pizza": "ピザ", "hamburger": "ハンバーガー", "hot dog": "ホットドッグ", "french fries": "フライドポテト", "fried chicken": "フライドチキン", "sausage": "ソーセージ", "steak": "ステーキ", "omelet": "オムレツ", "spaghetti": "スパゲッティ", "pie": "パイ", "salad": "サラダ", "fried noodles": "ヤキソバ", "ramen": "ラーメン", "soba": "ソバ", "beef bowl": "ギュウドン", "tempura": "テンプラ", "soup": "スープ", "cake": "ケーキ", "donut": "ドーナツ", "pudding": "プリン", "ice cream": "アイスクリーム", "pancake": "パンケーキ", "shaved ice": "カキゴオリ", "chocolate": "チョコレート", "cream puff": "シュークリーム", "popcorn": "ポップコーン", "potato chips": "ポテトチップス", "coffee": "コーヒー", "tea": "ティー", "juice": "ジュース", "milk": "ミルク", "water": "ウォーター", "mineral water": "ミネラルウォーター", "kirby burger": "カービィバーガー", "four cheese pizza": "フォーチーズピザ", "seafood pizza": "シーフードピザ", "tomato pizza": "トマトピザ", "stew": "シチュー", "cheese fries": "チーズフライ", "skewers": "スキュア", "star bread": "スターブレッド", "car cake": "カーケーキ", "takoyaki cake": "タコヤキケーキ", "strawberry tart": "ストロベリータルト", "tiramisu": "ティラミス", "candy parfait": "キャンディパフェ", "chocolate parfait": "チョコレートパフェ", "peach parfait": "ピーチパフェ", "frying pan parfait": "フライパンパフェ", "sorbet": "ソルベ", "marshmallow coffee": "マシュマロコーヒー", "apple cinnamon juice": "アップルシナモンジュース", "bolognese": "ボロネーゼ", "carbonara": "カルボナーラ", "chicken burger": "チキンバーガー", "hamburg doria": "ハンバーグドリア", "mapo tofu": "マーボードウフ", "pasta": "パスタ", "pikachu pho": "ピカチュウフォー", "banh mi": "バインミー", "cheesecake": "チーズケーキ", "chocolate banana crepe": "チョコバナナクレープ", "doughnut": "ドーナツ", "fruit pudding": "フルーツプリン", "coffee latte": "コーヒーラテ", "fruit tea": "フルーツティー", "iced tea": "アイスティー", "smoothie": "スムージー", "afternoon tea": "アフタヌーンティー", "scone": "スコーン"};
-const kanaOf = (it) => it.kana || KANA[String(it.name).toLowerCase()] || it.name;
+const TASTE_JA = { hot: 'あつい', cold: 'つめたい', salty: 'しょっぱい', spicy: 'からい', bitter: 'にがい', sweet: 'あまい', sour: 'すっぱい' };
+const kanaOf = (it) => (it.taste ? TASTE_JA[it.taste] + ' ' : '') + (it.kana || KANA[String(it.base || it.name).toLowerCase()] || it.base || it.name);
 const FLAGS = {"IN": "<rect width=\"30\" height=\"7\" fill=\"#ff9933\"/><rect y=\"7\" width=\"30\" height=\"6.5\" fill=\"#fff\"/><rect y=\"13.5\" width=\"30\" height=\"6.5\" fill=\"#138808\"/><circle cx=\"15\" cy=\"10\" r=\"2.6\" fill=\"none\" stroke=\"#000080\" stroke-width=\".7\"/><circle cx=\"15\" cy=\"10\" r=\".5\" fill=\"#000080\"/>", "JP": "<rect width=\"30\" height=\"20\" fill=\"#fff\"/><circle cx=\"15\" cy=\"10\" r=\"6\" fill=\"#bc002d\"/>", "VN": "<rect width=\"30\" height=\"20\" fill=\"#da251d\"/><path d=\"M15 4l2.1 6.4h6.7l-5.4 3.9 2.1 6.4L15 16.8l-5.5 3.9 2.1-6.4-5.4-3.9h6.7z\" fill=\"#ff0\" transform=\"scale(.8) translate(3.7 0)\"/>", "IT": "<rect width=\"10\" height=\"20\" fill=\"#009246\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#ce2b37\"/>", "FR": "<rect width=\"10\" height=\"20\" fill=\"#0055a4\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fff\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#ef4135\"/>", "DE": "<rect width=\"30\" height=\"7\" fill=\"#000\"/><rect y=\"7\" width=\"30\" height=\"6.5\" fill=\"#d00\"/><rect y=\"13.5\" width=\"30\" height=\"6.5\" fill=\"#ffce00\"/>", "BE": "<rect width=\"10\" height=\"20\" fill=\"#000\"/><rect x=\"10\" width=\"10\" height=\"20\" fill=\"#fae042\"/><rect x=\"20\" width=\"10\" height=\"20\" fill=\"#ed2939\"/>", "CH": "<rect width=\"30\" height=\"20\" fill=\"#d52b1e\"/><path d=\"M13 4h4v5h5v4h-5v5h-4v-5H8V9h5z\" fill=\"#fff\" transform=\"translate(0 -1)\"/>", "CN": "<rect width=\"30\" height=\"20\" fill=\"#de2910\"/><path d=\"M6 3l1.3 4h4.2L8 9.5l1.3 4L6 11l-3.300 2.500 1.300-4L.5 7h4.2z\" fill=\"#ffde00\" transform=\"translate(1 -1) scale(.9)\"/>", "US": "<rect width=\"30\" height=\"20\" fill=\"#fff\"/><g fill=\"#b22234\"><rect width=\"30\" height=\"2.2\"/><rect y=\"4.4\" width=\"30\" height=\"2.2\"/><rect y=\"8.8\" width=\"30\" height=\"2.2\"/><rect y=\"13.2\" width=\"30\" height=\"2.2\"/><rect y=\"17.6\" width=\"30\" height=\"2.4\"/></g><rect width=\"13\" height=\"11\" fill=\"#3c3b6e\"/>", "GB": "<rect width=\"30\" height=\"20\" fill=\"#012169\"/><path d=\"M0 0l30 20M30 0L0 20\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M0 0l30 20M30 0L0 20\" stroke=\"#c8102e\" stroke-width=\"1.5\"/><path d=\"M15 0v20M0 10h30\" stroke=\"#fff\" stroke-width=\"6\"/><path d=\"M15 0v20M0 10h30\" stroke=\"#c8102e\" stroke-width=\"3.5\"/>", "ES": "<rect width=\"30\" height=\"20\" fill=\"#aa151b\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#f1bf00\"/>"};
 const COUNTRY = {"IN": ["India", "インド"], "JP": ["Japan", "にほん"], "VN": ["Vietnam", "ベトナム"], "IT": ["Italy", "イタリア"], "FR": ["France", "フランス"], "DE": ["Germany", "ドイツ"], "BE": ["Belgium", "ベルギー"], "CH": ["Switzerland", "スイス"], "CN": ["China", "ちゅうごく"], "US": ["USA", "アメリカ"], "GB": ["England", "イギリス"]};
 const ORIGIN = {"sushi": "JP", "soba": "JP", "soba noodles": "JP", "tempura": "JP", "beef bowl": "JP", "rice ball": "JP", "curry and rice": "IN", "dango": "JP", "dorayaki": "JP", "mochi": "JP", "red bean paste": "JP", "zenzai": "JP", "green tea": "JP", "fried noodles": "JP", "beef udon": "JP", "ramen": "JP", "curry": "IN", "pork cutlet curry": "JP", "omelet rice": "JP", "beef curry": "IN", "shaved ice": "JP", "takoyaki cake": "JP", "hamburg doria": "JP", "banh mi": "VN", "pizza": "IT", "four cheese pizza": "IT", "seafood pizza": "IT", "tomato pizza": "IT", "spaghetti": "IT", "pasta": "IT", "carbonara": "IT", "carbonara pasta": "IT", "bolognese": "IT", "tiramisu": "IT", "crepe": "FR", "chocolate banana crepe": "FR", "french fries": "BE", "cheese fries": "BE", "chicken cordon bleu": "CH", "mapo tofu": "CN", "hamburger": "US", "hot dog": "US", "chicken burger": "US", "beef burger": "US", "burger and fries": "US", "pancake": "US", "cheese pancakes": "US", "donut": "US", "doughnut": "US", "ice cream sandwich": "US", "sandwich": "GB", "pie": "GB", "milk tea": "GB", "afternoon tea": "GB", "scone": "GB", "parfait": "FR", "chocolate parfait": "FR", "chocolate banana parfait": "FR", "candy parfait": "FR", "peach parfait": "FR", "frying pan parfait": "FR", "green tea parfait": "FR", "cream puff": "FR", "strawberry tart": "FR", "sorbet": "FR", "cheesecake": "US", "fried chicken": "US", "kirby burger": "US", "iced tea": "US", "sausage": "DE", "latte": "IT", "coffee latte": "IT", "beef stew rice": "JP", "chicken stew rice": "JP", "salmon rice": "JP", "grilled fish": "JP"};
-const originOf = (it) => it.origin || ORIGIN[String(it.name).toLowerCase()] || null;
+const originOf = (it) => it.origin || ORIGIN[String(it.base || it.name).toLowerCase()] || null;
 const flagSvg = (c) => `<svg viewBox="0 0 30 20" width="100%" height="100%" preserveAspectRatio="none">${FLAGS[c]}</svg>`;
 const CATS = ['main', 'dessert', 'drink'];
 const CAT_LABEL = { set: 'Sets', main: 'Main', dessert: 'Dessert', drink: 'Drink' };
@@ -800,11 +879,119 @@ function drawSoundBtn() {
     : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 }
 
+
+/* ===================== MY RESTAURANT ===================== */
+const MY_THEMES = [{"key": "dino", "en": "Dinosaur Diner", "ja": "きょうりゅうの おみせ", "acc": "#3f8f3a", "ctr": "#807473", "ctrd": "#695f5e"}, {"key": "space", "en": "Space Café", "ja": "うちゅうの カフェ", "acc": "#5b3fb5", "ctr": "#5b5690", "ctrd": "#4b4776"}, {"key": "sea", "en": "Under the Sea", "ja": "うみの なか", "acc": "#1b8fb0", "ctr": "#72f1ee", "ctrd": "#5dc6c3"}, {"key": "treehouse", "en": "Treehouse Café", "ja": "ツリーハウス", "acc": "#6b8f3a", "ctr": "#c25f2b", "ctrd": "#9f4e23"}, {"key": "pirate", "en": "Pirate Ship", "ja": "かいぞくせん", "acc": "#8a5a2b", "ctr": "#926547", "ctrd": "#78533a"}, {"key": "candy", "en": "Candy Land", "ja": "おかしの くに", "acc": "#e0679c", "ctr": "#f6b7b5", "ctrd": "#ca9694"}, {"key": "castle", "en": "Fairy-Tale Castle", "ja": "おしろ", "acc": "#a2323e", "ctr": "#f2966d", "ctrd": "#c67b59"}, {"key": "cloud", "en": "Cloud Kingdom", "ja": "くもの くに", "acc": "#4c9be0", "ctr": "#bcb3aa", "ctrd": "#9a938b"}, {"key": "robot", "en": "Robot Factory", "ja": "ロボットこうじょう", "acc": "#2f6fb5", "ctr": "#e36e2d", "ctrd": "#ba5a25"}, {"key": "safari", "en": "Jungle Safari", "ja": "ジャングル", "acc": "#5b8a2a", "ctr": "#d4753c", "ctrd": "#ae6031"}, {"key": "circus", "en": "Circus Tent", "ja": "サーカス", "acc": "#d23a3a", "ctr": "#ae371f", "ctrd": "#8f2d19"}, {"key": "toy", "en": "Toy Town", "ja": "おもちゃの まち", "acc": "#e08a1a", "ctr": "#8d909a", "ctrd": "#74767e"}, {"key": "farm", "en": "Farm Barn", "ja": "ぼくじょう", "acc": "#c0392b", "ctr": "#2d8068", "ctrd": "#256955"}, {"key": "wizard", "en": "Magic School", "ja": "まほうの がっこう", "acc": "#6c3aa0", "ctr": "#5d183b", "ctrd": "#4c1430"}, {"key": "sakura", "en": "Cherry Blossoms", "ja": "さくら", "acc": "#e0789a", "ctr": "#fbf6f0", "ctrd": "#cecac5"}, {"key": "matsuri", "en": "Summer Festival", "ja": "なつまつり", "acc": "#c42e4a", "ctr": "#20113b", "ctrd": "#1a0e30"}, {"key": "autumn", "en": "Autumn Leaves", "ja": "もみじ", "acc": "#c8651b", "ctr": "#5a1e0b", "ctrd": "#4a1909"}, {"key": "snow", "en": "Snow Lodge", "ja": "ゆきの ロッジ", "acc": "#3a7f9f", "ctr": "#974f30", "ctrd": "#7c4127"}, {"key": "xmas", "en": "Christmas", "ja": "クリスマス", "acc": "#b3282d", "ctr": "#7d442b", "ctrd": "#673823"}, {"key": "halloween", "en": "Halloween", "ja": "ハロウィン", "acc": "#7a3fa0", "ctr": "#63368b", "ctrd": "#512c72"}, {"key": "newyear", "en": "New Year", "ja": "おしょうがつ", "acc": "#c1272d", "ctr": "#6a131e", "ctrd": "#571019"}, {"key": "tanabata", "en": "Tanabata", "ja": "たなばた", "acc": "#2f4fa0", "ctr": "#a36a4b", "ctrd": "#86573e"}, {"key": "harbor", "en": "Nagasaki Harbor", "ja": "ながさき みなと", "acc": "#2a7fb8", "ctr": "#6d4043", "ctrd": "#593437"}, {"key": "lantern", "en": "Lantern Festival", "ja": "ランタンフェスティバル", "acc": "#c0392b", "ctr": "#7f120e", "ctrd": "#680f0b"}, {"key": "peiron", "en": "Peiron Dock", "ja": "ペーロン", "acc": "#1f8fa8", "ctr": "#684e51", "ctrd": "#554042"}, {"key": "onsen", "en": "Hot Spring", "ja": "おんせん", "acc": "#3f8f8f", "ctr": "#efece5", "ctrd": "#c4c2bc"}, {"key": "camp", "en": "Mountain Camp", "ja": "キャンプ", "acc": "#3f7f3f", "ctr": "#9f4519", "ctrd": "#823914"}, {"key": "beach", "en": "Beach Hut", "ja": "ビーチ", "acc": "#1fa3a8", "ctr": "#c16831", "ctrd": "#9e5528"}];
+const MY_FOODS = {"main": [{"name": "Rice ball", "price": 120, "image": "restaurants/horizon/products/main/riceball.webp"}, {"name": "Sandwich", "price": 180, "image": "restaurants/horizon/products/main/sandwich.webp"}, {"name": "Pizza", "price": 500, "image": "restaurants/horizon/products/main/pizza.webp"}, {"name": "Hamburger", "price": 340, "image": "restaurants/horizon/products/main/hamburger.webp"}, {"name": "Hot dog", "price": 290, "image": "restaurants/horizon/products/main/hotdog.webp"}, {"name": "French fries", "price": 260, "image": "restaurants/horizon/products/main/frenchfries.webp"}, {"name": "Fried chicken", "price": 250, "image": "restaurants/horizon/products/main/friedchicken.webp"}, {"name": "Sushi", "price": 400, "image": "restaurants/horizon/products/main/sushi.webp"}, {"name": "Ramen", "price": 480, "image": "restaurants/horizon/products/main/ramen.webp"}, {"name": "Spaghetti", "price": 560, "image": "restaurants/horizon/products/main/spaghetti.webp"}, {"name": "Salad", "price": 240, "image": "restaurants/horizon/products/main/salad.webp"}, {"name": "Soup", "price": 270, "image": "restaurants/horizon/products/main/soup.webp"}, {"name": "Steak", "price": 560, "image": "restaurants/horizon/products/main/steak.webp"}, {"name": "Omelet", "price": 410, "image": "restaurants/horizon/products/main/omelet.webp"}, {"name": "Bread", "price": 160, "image": "restaurants/horizon/products/main/bread.webp"}, {"name": "Pie", "price": 330, "image": "restaurants/horizon/products/main/pie.webp"}, {"name": "Curry", "price": 472, "image": "restaurants/horizon/products/main/curryrice.webp"}, {"name": "Soba", "price": 420, "image": "restaurants/horizon/products/main/soba.webp"}, {"name": "Sausage", "price": 190, "image": "restaurants/horizon/products/main/sausage.webp"}, {"name": "Rice", "price": 130, "image": "restaurants/horizon/products/main/rice.webp"}], "dessert": [{"name": "Cake", "price": 250, "image": "restaurants/horizon/products/dessert/cake.webp"}, {"name": "Donut", "price": 100, "image": "restaurants/horizon/products/dessert/donut.webp"}, {"name": "Parfait", "price": 250, "image": "restaurants/horizon/products/dessert/parfait.webp"}, {"name": "Pudding", "price": 210, "image": "restaurants/horizon/products/dessert/pudding.webp"}, {"name": "Ice cream", "price": 220, "image": "restaurants/horizon/products/dessert/icecream.webp"}, {"name": "Pancake", "price": 250, "image": "restaurants/horizon/products/dessert/pancake.webp"}, {"name": "Chocolate", "price": 110, "image": "restaurants/horizon/products/dessert/chocolate.webp"}, {"name": "Popcorn", "price": 190, "image": "restaurants/horizon/products/dessert/popcorn.webp"}, {"name": "Shaved ice", "price": 170, "image": "restaurants/horizon/products/dessert/shavedice.webp"}, {"name": "Cream puff", "price": 120, "image": "restaurants/horizon/products/dessert/creampuff.webp"}], "drink": [{"name": "Coffee", "price": 150, "image": "restaurants/horizon/products/drink/coffee.webp"}, {"name": "Tea", "price": 140, "image": "restaurants/horizon/products/drink/tea.webp"}, {"name": "Green tea", "price": 150, "image": "restaurants/horizon/products/drink/greentea.webp"}, {"name": "Juice", "price": 159, "image": "restaurants/horizon/products/drink/juice.webp"}, {"name": "Soda", "price": 130, "image": "restaurants/horizon/products/drink/soda.webp"}, {"name": "Milk", "price": 110, "image": "restaurants/horizon/products/drink/milk.webp"}, {"name": "Water", "price": 0, "image": "restaurants/horizon/products/drink/water.webp"}, {"name": "Milk Tea", "price": 120, "image": "restaurants/Rilakkuma/products/drink/milk tea.webp"}, {"name": "Latte", "price": 170, "image": "restaurants/Rilakkuma/products/drink/latte.webp"}, {"name": "Cola", "price": 165, "image": "restaurants/Rilakkuma/products/drink/cola.webp"}]};
+const TASTES = [["hot", "Hot", "あつい", "🔥"], ["cold", "Cold", "つめたい", "❄️"], ["salty", "Salty", "しょっぱい", "🧂"], ["spicy", "Spicy", "からい", "🌶️"], ["bitter", "Bitter", "にがい", "🍵"], ["sweet", "Sweet", "あまい", "🍬"], ["sour", "Sour", "すっぱい", "🍋"]].map((t) => ({ k: t[0], en: t[1], ja: t[2], icon: t[3] }));
+const MAX_PER_CAT = 6;
+const W = { step: 1, name: '', theme: 'dino', cat: 'main', sel: { main: [], dessert: [], drink: [] }, tasteFor: null };
+const lowerFirst = (n) => (/^(French|Japanese|Italian)/.test(n) ? n : n[0].toLowerCase() + n.slice(1));
+const tasteLabel = (name, taste) => (taste ? TASTES.find((t) => t.k === taste).en + ' ' + lowerFirst(name) : name);
+
+function openWizard() {
+  W.step = 1; W.cat = 'main'; W.name = ''; W.theme = 'dino'; W.sel = { main: [], dessert: [], drink: [] };
+  $('wizard').classList.add('on'); $('picker').style.display = 'none';
+  renderWizard();
+}
+function closeWizard() { $('wizard').classList.remove('on'); closeTaste(); $('picker').style.display = 'flex'; }
+
+const back = (to) => `<button class="bigbtn red two" onclick="wzGo(${to})">◀ Back<small>もどる</small></button>`;
+function wzGo(n) { sClick(); W.step = n; renderWizard(); }
+function renderWizard() {
+  const labels = [['1', 'Name', 'なまえ'], ['2', 'Theme', 'テーマ'], ['3', 'Menu', 'メニュー']];
+  $('wzSteps').innerHTML = labels.map((l, i) => `<div class="wz-step ${W.step === i + 1 ? 'on' : W.step > i + 1 ? 'done' : ''}">${l[0]}. ${l[1]} <small>${l[2]}</small></div>`).join('');
+  const body = $('wzBody'), foot = $('wzFoot');
+  body.scrollTop = 0;
+  if (W.step === 1) {
+    body.innerHTML = `<h1 class="wz-title">What is your restaurant's name?</h1>
+      <div class="wz-sub">おみせの なまえを いれよう！</div>
+      <div class="wz-sign"><span class="wz-pencil">✏️</span><div class="lbl">Type here ↓ ここに かこう</div>
+      <input id="wzName" type="text" maxlength="${MAXNAME}" placeholder="My Restaurant" value="${esc(W.name)}" autocomplete="off" spellcheck="false">
+      <div class="wz-count" id="wzCount"></div></div>`;
+    const inp = $('wzName');
+    const upd = () => { W.name = inp.value; $('wzCount').textContent = inp.value.length + ' / ' + MAXNAME; };
+    inp.addEventListener('input', upd); upd();
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') wzGo(2); });
+    setTimeout(() => inp.focus(), 50);
+    foot.innerHTML = `<span style="width:150px"></span><div class="hint">You can change the name later, too! あとでも かえられるよ</div><button class="bigbtn two" onclick="wzGo(2)">Next ▶<small>つぎへ</small></button>`;
+  } else if (W.step === 2) {
+    body.innerHTML = `<h1 class="wz-title">Choose a theme!</h1><div class="wz-sub">おみせの テーマを えらぼう</div>
+      <div class="wz-themes">${MY_THEMES.map((t) => `<button class="wz-theme ${W.theme === t.key ? 'sel' : ''}" data-k="${t.key}"><img loading="lazy" src="assets/themes/${t.key}.webp" alt=""><span class="tn">${esc(t.en)}</span><span class="tj">${esc(t.ja)}</span></button>`).join('')}</div>`;
+    body.querySelectorAll('.wz-theme').forEach((b) => { b.onclick = () => { sClick(); W.theme = b.dataset.k; body.querySelectorAll('.wz-theme').forEach((x) => x.classList.toggle('sel', x === b)); }; });
+    foot.innerHTML = `${back(1)}<div class="hint">Tap a picture. えを タッチ</div><button class="bigbtn two" onclick="wzGo(3)">Next ▶<small>つぎへ</small></button>`;
+  } else {
+    renderFoods();
+  }
+}
+function renderFoods() {
+  const body = $('wzBody'), foot = $('wzFoot'), cat = W.cat;
+  const keep = body.scrollTop;
+  const NAME = { main: 'Main', dessert: 'Dessert', drink: 'Drink' };
+  const ready = CATS.every((c) => W.sel[c].length >= 1);
+  const tabs = CATS.map((c) => `<button class="wz-tab ${c === cat ? 'on' : ''} ${W.sel[c].length ? 'ok' : ''}" data-c="${c}">${NAME[c]}<b>${W.sel[c].length}/${MAX_PER_CAT}</b></button>`).join('');
+  const full = W.sel[cat].length >= MAX_PER_CAT;
+  const cards = MY_FOODS[cat].map((f, i) => {
+    const sel = W.sel[cat].find((x) => x.i === i);
+    const t = sel && sel.taste ? TASTES.find((x) => x.k === sel.taste) : null;
+    return `<button class="wz-food ${sel ? 'sel' : ''} ${full && !sel ? 'full' : ''}" data-i="${i}"><img loading="lazy" src="${f.image}" alt=""><span class="fn">${esc(tasteLabel(f.name, sel && sel.taste))}</span>${t ? `<span class="tb">${t.icon}</span>` : ''}</button>`;
+  }).join('');
+  body.innerHTML = `<h1 class="wz-title">Choose your menu!</h1><div class="wz-sub">たべものを えらぼう（それぞれ ${MAX_PER_CAT}こまで）· Tap again to add a taste あじも つけられるよ</div>
+    <div class="wz-tabs">${tabs}</div><div class="wz-foods">${cards}</div>`;
+  body.querySelectorAll('.wz-tab').forEach((b) => { b.onclick = () => { sClick(); W.cat = b.dataset.c; renderFoods(); }; });
+  body.querySelectorAll('.wz-food').forEach((b) => {
+    b.onclick = () => {
+      const i = +b.dataset.i, sel = W.sel[cat].find((x) => x.i === i);
+      if (!sel) {
+        if (W.sel[cat].length >= MAX_PER_CAT) { sError(); flashFoot(`Only ${MAX_PER_CAT} ${NAME[cat].toLowerCase()}s! ${MAX_PER_CAT}こまで`); return; }
+        sClick(); W.sel[cat].push({ i, taste: null }); renderFoods(); openTaste(cat, i);
+      } else { sClick(); openTaste(cat, i); }
+    };
+  });
+  body.scrollTop = keep;
+  const missing = CATS.filter((c) => !W.sel[c].length).map((c) => NAME[c]).join(', ');
+  foot.innerHTML = `${back(2)}<div class="hint" id="wzHint">${ready ? 'Ready! じゅんび OK！' : 'Pick at least 1 in: ' + missing}</div><button class="bigbtn two" ${ready ? '' : 'disabled'} onclick="startCustom()">Start! ▶<small>スタート</small></button>`;
+}
+function flashFoot(t) { const h = $('wzHint'); if (h) { h.textContent = t; h.style.color = '#d92d2d'; } }
+
+function openTaste(cat, i) {
+  W.tasteFor = { cat, i };
+  const f = MY_FOODS[cat][i], sel = W.sel[cat].find((x) => x.i === i);
+  $('tzBox').innerHTML = `<img src="${f.image}" alt=""><h3 id="tzName">${esc(tasteLabel(f.name, sel.taste))}</h3>
+    <p>Add a taste? (optional) あじを つける？</p>
+    <div class="chips">${TASTES.map((t) => `<button class="chip ${sel.taste === t.k ? 'on' : ''}" data-t="${t.k}"><span>${t.icon}</span>${t.en}<small>${t.ja}</small></button>`).join('')}</div>
+    <div class="acts"><button class="bigbtn red" id="tzRemove">Remove ✕ <small style="display:inline">けす</small></button><button class="bigbtn" id="tzOk">OK<small style="display:inline"> ・ OK</small></button></div>`;
+  $('tzBox').querySelectorAll('.chip').forEach((c) => { c.onclick = () => { sClick(); sel.taste = sel.taste === c.dataset.t ? null : c.dataset.t; closeTaste(); renderFoods(); }; });
+  $('tzOk').onclick = () => { sClick(); closeTaste(); };
+  $('tzRemove').onclick = () => { sClick(); W.sel[cat] = W.sel[cat].filter((x) => x.i !== i); closeTaste(); renderFoods(); };
+  $('tasteModal').classList.add('on');
+}
+function closeTaste() { $('tasteModal').classList.remove('on'); W.tasteFor = null; }
+
+function startCustom() {
+  const th = MY_THEMES.find((t) => t.key === W.theme) || MY_THEMES[0];
+  const name = (W.name || '').trim().slice(0, MAXNAME) || 'My Restaurant';
+  const categories = { set: [] };
+  CATS.forEach((c) => {
+    categories[c] = W.sel[c].map((x, n) => {
+      const f = MY_FOODS[c][x.i];
+      return { id: c + n, name: tasteLabel(f.name, x.taste), base: f.name, taste: x.taste, price: f.price, image: f.image };
+    });
+  });
+  restaurants.custom = { key: 'custom', name, icon: '⭐', description: 'Make your own!', folder: '', logoPath: null,
+    scene: `assets/themes/${th.key}.webp`, counter: [th.ctr, th.ctrd], cashAv: 'assets/av/cash_horizon.webp',
+    theme: { primary: th.acc, secondary: th.acc, productsPanel: '#fff7e3' }, categories };
+  $('wizard').classList.remove('on'); closeTaste();
+  openRestaurant('custom');
+}
+
 /* ===================== PICKER ===================== */
 function renderPicker() {
   const street = $('street');
   street.innerHTML = '';
-  Object.values(restaurants).forEach((r) => {
+  const shown = Object.values(restaurants).filter((r) => r.key !== 'custom');
+  street.style.setProperty('--n', shown.length + 1);
+  shown.forEach((r) => {
     const b = document.createElement('button');
     b.className = 'storefront';
     b.style.setProperty('--c1', r.theme.primary);
@@ -819,6 +1006,12 @@ function renderPicker() {
     b.onclick = () => openRestaurant(r.key);
     street.appendChild(b);
   });
+  const my = document.createElement('button');
+  my.className = 'storefront my';
+  my.style.setProperty('--c1', '#ff7a59'); my.style.setProperty('--c2', '#ffb400');
+  my.innerHTML = `<div class="awning"></div><div class="shopfront"><div class="emoji">⭐</div><h2>My Restaurant</h2><p>Make your own! じぶんの おみせ</p></div>`;
+  my.onclick = () => { sClick(); openWizard(); };
+  street.appendChild(my);
 }
 
 const COUNTER = { horizon: ['#d2a064', '#b9824a'], kirbycafe: ['#f8d3df', '#e3a9bd'], pokemon: ['#e2ae5c', '#c28a3a'], Rilakkuma: ['#c99a62', '#a87a45'] };
@@ -845,10 +1038,10 @@ function openRestaurant(key) {
   root.setProperty('--acc', r.theme.secondary);
   root.setProperty('--acc-d', mixHex(r.theme.secondary, '#000000', .38));
   root.setProperty('--acc-l', mixHex(r.theme.secondary, '#ffffff', .35));
-  const ctr = COUNTER[r.key] || ['#cf9a5e', '#b78049'];
+  const ctr = r.counter || COUNTER[r.key] || ['#cf9a5e', '#b78049'];
   root.setProperty('--ctr', ctr[0]); root.setProperty('--ctr-d', ctr[1]);
-  $('wall').style.backgroundImage = `linear-gradient(transparent 70%, rgba(40,20,0,.28)), url(${r.folder}scene.webp)`;
-  $('cashAv').src = `assets/av/cash_${r.key}.webp`;
+  $('wall').style.backgroundImage = `linear-gradient(transparent 70%, rgba(40,20,0,.28)), url(${r.scene || r.folder + 'scene.webp'})`;
+  $('cashAv').src = r.cashAv || `assets/av/cash_${r.key}.webp`;
   ['signLogo', 'menuLogo'].forEach((id) => {
     const el = $(id);
     if (r.logoPath) { el.src = r.logoPath; el.style.display = ''; } else { el.style.display = 'none'; }

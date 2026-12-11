@@ -102,6 +102,8 @@ img { -webkit-user-drag: none; user-select: none; }
 @keyframes wzglow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,122,89,.55); } 50% { box-shadow: 0 0 0 10px rgba(255,122,89,0); } }
 .wz-pencil { position: absolute; right: -14px; top: -20px; font-size: 44px; transform: rotate(10deg); animation: wzwig 1.2s ease-in-out infinite; }
 @keyframes wzwig { 0%,100% { transform: rotate(10deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-6px); } }
+.myedit { margin-top: 2px; font-weight: 800; font-size: 4.6cqw; background: #ffe9a8; border-radius: 99px; padding: .8cqw 4cqw; box-shadow: 0 .8cqw 0 rgba(0,0,0,.2); }
+.myedit:active { transform: translateY(2px); }
 .wz-count { font-size: 14px; font-weight: 800; color: #8a7650; margin-top: 6px; }
 /* step 2 */
 .wz-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; width: 100%; max-width: 1300px; }
@@ -889,12 +891,13 @@ const W = { step: 1, name: '', theme: 'dino', cat: 'main', sel: { main: [], dess
 const lowerFirst = (n) => (/^(French|Japanese|Italian)/.test(n) ? n : n[0].toLowerCase() + n.slice(1));
 const tasteLabel = (name, taste) => (taste ? TASTES.find((t) => t.k === taste).en + ' ' + lowerFirst(name) : name);
 
-function openWizard() {
-  W.step = 1; W.cat = 'main'; W.name = ''; W.theme = 'dino'; W.sel = { main: [], dessert: [], drink: [] };
+function openWizard(d) {
+  W.step = 1; W.cat = 'main';
+  W.name = d ? d.name : ''; W.theme = d ? d.theme : 'dino'; W.sel = d ? d.sel : { main: [], dessert: [], drink: [] };
   $('wizard').classList.add('on'); $('picker').style.display = 'none';
   renderWizard();
 }
-function closeWizard() { $('wizard').classList.remove('on'); closeTaste(); $('picker').style.display = 'flex'; }
+function closeWizard() { $('wizard').classList.remove('on'); closeTaste(); renderPicker(); $('picker').style.display = 'flex'; }
 
 const back = (to) => `<button class="bigbtn red two" onclick="wzGo(${to})">◀ Back<small>もどる</small></button>`;
 function wzGo(n) { sClick(); W.step = n; renderWizard(); }
@@ -968,21 +971,50 @@ function openTaste(cat, i) {
 }
 function closeTaste() { $('tasteModal').classList.remove('on'); W.tasteFor = null; }
 
-function startCustom() {
-  const th = MY_THEMES.find((t) => t.key === W.theme) || MY_THEMES[0];
-  const name = (W.name || '').trim().slice(0, MAXNAME) || 'My Restaurant';
+const MY_KEY = 'cashregister.myrestaurant.v1';
+function loadMy() {
+  try {
+    const d = JSON.parse(localStorage.getItem(MY_KEY) || 'null');
+    if (!d || !d.sel) return null;
+    CATS.forEach((c) => { d.sel[c] = (d.sel[c] || []).filter((x) => MY_FOODS[c][x.i] && (!x.taste || TASTES.some((t) => t.k === x.taste))).slice(0, MAX_PER_CAT); });
+    if (!CATS.every((c) => d.sel[c].length)) return null;
+    if (!MY_THEMES.some((t) => t.key === d.theme)) d.theme = MY_THEMES[0].key;
+    d.name = String(d.name || '').slice(0, MAXNAME);
+    return d;
+  } catch (e) { return null; }
+}
+function saveMy() {
+  try { localStorage.setItem(MY_KEY, JSON.stringify({ name: W.name, theme: W.theme, sel: W.sel })); } catch (e) { /* storage unavailable: just don't save */ }
+}
+function makeCustom(cfg) {
+  const th = MY_THEMES.find((t) => t.key === cfg.theme) || MY_THEMES[0];
+  const name = (cfg.name || '').trim().slice(0, MAXNAME) || 'My Restaurant';
   const categories = { set: [] };
   CATS.forEach((c) => {
-    categories[c] = W.sel[c].map((x, n) => {
+    categories[c] = cfg.sel[c].map((x, n) => {
       const f = MY_FOODS[c][x.i];
       return { id: c + n, name: tasteLabel(f.name, x.taste), base: f.name, taste: x.taste, price: f.price, image: f.image };
     });
   });
-  restaurants.custom = { key: 'custom', name, icon: '⭐', description: 'Make your own!', folder: '', logoPath: null,
+  return { key: 'custom', name, icon: '⭐', description: 'Make your own!', folder: '', logoPath: null,
     scene: `assets/themes/${th.key}.webp`, counter: [th.ctr, th.ctrd], cashAv: 'assets/av/cash_horizon.webp',
     theme: { primary: th.acc, secondary: th.acc, productsPanel: '#fff7e3' }, categories };
+}
+function startCustom() {
+  saveMy();
+  restaurants.custom = makeCustom(W);
   $('wizard').classList.remove('on'); closeTaste();
   openRestaurant('custom');
+}
+function playSavedMy() {
+  const d = loadMy(); if (!d) return openWizard();
+  Object.assign(W, { name: d.name, theme: d.theme, sel: d.sel });
+  restaurants.custom = makeCustom(W);
+  openRestaurant('custom');
+}
+function editMy() {
+  const d = loadMy();
+  openWizard(d);
 }
 
 /* ===================== PICKER ===================== */
@@ -1006,11 +1038,14 @@ function renderPicker() {
     b.onclick = () => openRestaurant(r.key);
     street.appendChild(b);
   });
+  const saved = loadMy();
   const my = document.createElement('button');
   my.className = 'storefront my';
   my.style.setProperty('--c1', '#ff7a59'); my.style.setProperty('--c2', '#ffb400');
-  my.innerHTML = `<div class="awning"></div><div class="shopfront"><div class="emoji">⭐</div><h2>My Restaurant</h2><p>Make your own! じぶんの おみせ</p></div>`;
-  my.onclick = () => { sClick(); openWizard(); };
+  my.innerHTML = `<div class="awning"></div><div class="shopfront"><div class="emoji">⭐</div><h2>${saved ? esc(saved.name || 'My Restaurant') : 'My Restaurant'}</h2><p>${saved ? 'Tap to play! タッチして あそぶ' : 'Make your own! じぶんの おみせ'}</p>${saved ? '<span class="myedit" role="button">✏️ Edit へんしゅう</span>' : ''}</div>`;
+  my.onclick = () => { sClick(); saved ? playSavedMy() : openWizard(); };
+  const ed = my.querySelector('.myedit');
+  if (ed) ed.onclick = (e) => { e.stopPropagation(); sClick(); editMy(); };
   street.appendChild(my);
 }
 
@@ -1058,6 +1093,7 @@ function openRestaurant(key) {
 function backToPicker() {
   closeModal('menuModal'); closeModal('setModal'); clearTimeout(drawerT); clearTimeout(byeT); S.bye = false;
   $('app').classList.remove('on');
+  renderPicker();
   $('picker').style.display = 'flex';
   document.title = 'Restaurant';
 }
@@ -1082,7 +1118,8 @@ function clampName() {
     const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
   }
 }
-$('signName').addEventListener('input', () => { clampName(); if (!$('signName').textContent) $('signName').innerHTML = ''; document.title = $('signName').textContent || S.r.name; fitSign(); syncShopName(); });
+$('signName').addEventListener('input', () => { clampName(); if (!$('signName').textContent) $('signName').innerHTML = ''; document.title = $('signName').textContent || S.r.name; fitSign(); syncShopName();
+  if (S.r.key === 'custom') { const t = $('signName').textContent.trim(); if (t) { W.name = t; saveMy(); } } });
 $('signName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('signName').addEventListener('paste', (e) => {
   e.preventDefault();
